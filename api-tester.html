@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POST API 測試工具</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+            background: #f4f6f9;
+            color: #2d3748;
+            margin: 0;
+            padding: 24px;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 28px 32px;
+        }
+        h1 {
+            font-size: 22px;
+            margin: 0 0 4px;
+            color: #1a202c;
+        }
+        .subtitle {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+        fieldset {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px 20px 20px;
+            margin-bottom: 20px;
+        }
+        legend {
+            font-weight: 600;
+            font-size: 14px;
+            color: #4a5568;
+            padding: 0 8px;
+        }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 12px 0 4px;
+            color: #4a5568;
+        }
+        input[type="text"], input[type="password"], textarea, select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66,153,225,0.15);
+        }
+        textarea {
+            font-family: "Consolas", "Courier New", monospace;
+            resize: vertical;
+        }
+        .header-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 18px;
+        }
+        .row-url {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .row-url > div:first-child { flex: 0 0 110px; }
+        .row-url > div:last-child { flex: 1; }
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 4px 0 20px;
+        }
+        button {
+            background: #4299e1;
+            color: #fff;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        button:hover { background: #3182ce; }
+        button:disabled { background: #a0aec0; cursor: not-allowed; }
+        button.secondary {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+        button.secondary:hover { background: #e2e8f0; }
+        .status {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status.ok { color: #38a169; }
+        .status.fail { color: #e53e3e; }
+        .status.loading { color: #d69e2e; }
+        .result-meta {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+        pre.result {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 460px;
+            overflow: auto;
+            margin: 0;
+        }
+        .hint {
+            font-size: 12px;
+            color: #a0aec0;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>POST API 測試工具</h1>
+    <div class="subtitle">HTML + jQuery · 用於測試 POST API 的發送與接收</div>
+
+    <!-- URL -->
+    <fieldset>
+        <legend>請求設定</legend>
+        <div class="row-url">
+            <div>
+                <label for="method">Method</label>
+                <select id="method">
+                    <option value="POST" selected>POST</option>
+                    <option value="GET">GET</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                    <option value="PATCH">PATCH</option>
+                </select>
+            </div>
+            <div>
+                <label for="url">API URL</label>
+                <input type="text" id="url" placeholder="https://your-host/api/CALLPROCESS">
+            </div>
+        </div>
+    </fieldset>
+
+    <!-- Header -->
+    <fieldset>
+        <legend>Header 資訊</legend>
+        <div class="header-grid">
+            <div>
+                <label for="h-tid">TID</label>
+                <input type="text" id="h-tid" placeholder="session token">
+            </div>
+            <div>
+                <label for="h-factoryid">FACTORYID</label>
+                <input type="text" id="h-factoryid" placeholder="廠區代碼">
+            </div>
+            <div>
+                <label for="h-servertype">SERVERTYPE</label>
+                <input type="text" id="h-servertype" placeholder="server type">
+            </div>
+            <div>
+                <label for="h-username">USERNAME</label>
+                <input type="text" id="h-username" placeholder="使用者帳號">
+            </div>
+            <div>
+                <label for="h-password">PASSWORD</label>
+                <input type="password" id="h-password" placeholder="密碼">
+            </div>
+            <div>
+                <label for="h-content-type">Content-Type</label>
+                <input type="text" id="h-content-type" value="application/json">
+            </div>
+        </div>
+    </fieldset>
+
+    <!-- Body -->
+    <fieldset>
+        <legend>Body 資訊 <span class="hint">(JSON 格式)</span></legend>
+        <label for="body">JSON Body</label>
+        <textarea id="body" rows="12" spellcheck="false">{
+  "PID": "EC747E",
+  "VALUE": [
+    { "NAME": "IN_LOT",    "DIRECTION": "IN", "DBTYPE": "VARCHAR2", "VALUE": "DB20260513" },
+    { "NAME": "IN_DBNAME", "DIRECTION": "IN", "DBTYPE": "VARCHAR2", "VALUE": "SFC" }
+  ]
+}</textarea>
+    </fieldset>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+        <button id="send">發送請求</button>
+        <button id="format" class="secondary" type="button">格式化 JSON</button>
+        <span id="status" class="status"></span>
+    </div>
+
+    <!-- Result -->
+    <fieldset>
+        <legend>結果顯示</legend>
+        <div id="result-meta" class="result-meta"></div>
+        <pre id="result" class="result">尚未發送請求。</pre>
+    </fieldset>
+</div>
+
+<script>
+$(function () {
+
+    // 收集自訂 header（只送有填值的）
+    function buildHeaders() {
+        var headers = {};
+        var map = {
+            "TID":          $("#h-tid").val(),
+            "FACTORYID":    $("#h-factoryid").val(),
+            "SERVERTYPE":   $("#h-servertype").val(),
+            "USERNAME":     $("#h-username").val(),
+            "PASSWORD":     $("#h-password").val()
+        };
+        $.each(map, function (key, val) {
+            if (val !== null && $.trim(val) !== "") {
+                headers[key] = val;
+            }
+        });
+        return headers;
+    }
+
+    function setStatus(text, cls) {
+        $("#status").text(text).removeClass("ok fail loading").addClass(cls || "");
+    }
+
+    function showResult(text) {
+        $("#result").text(text);
+    }
+
+    // 格式化 JSON 按鈕
+    $("#format").on("click", function () {
+        var raw = $("#body").val();
+        if ($.trim(raw) === "") { return; }
+        try {
+            var obj = JSON.parse(raw);
+            $("#body").val(JSON.stringify(obj, null, 2));
+            setStatus("JSON 格式正確 ✔", "ok");
+        } catch (e) {
+            setStatus("JSON 格式錯誤：" + e.message, "fail");
+        }
+    });
+
+    // 發送請求
+    $("#send").on("click", function () {
+        var url = $.trim($("#url").val());
+        var method = $("#method").val();
+        var contentType = $.trim($("#h-content-type").val()) || "application/json";
+        var bodyRaw = $("#body").val();
+
+        if (url === "") {
+            setStatus("請輸入 API URL", "fail");
+            return;
+        }
+
+        // 驗證 / 整理 body
+        var bodyToSend = bodyRaw;
+        if (method !== "GET" && $.trim(bodyRaw) !== "") {
+            try {
+                bodyToSend = JSON.stringify(JSON.parse(bodyRaw));
+            } catch (e) {
+                setStatus("Body JSON 格式錯誤：" + e.message, "fail");
+                return;
+            }
+        }
+
+        var headers = buildHeaders();
+        var $btn = $(this).prop("disabled", true);
+        setStatus("發送中…", "loading");
+        showResult("Requesting " + method + " " + url + " …");
+        $("#result-meta").text("");
+
+        var startTime = new Date().getTime();
+
+        $.ajax({
+            url: url,
+            type: method,
+            headers: headers,
+            contentType: contentType,
+            data: (method === "GET" ? undefined : bodyToSend),
+            dataType: "text"   // 先取純文字，再嘗試自行美化
+        })
+        .done(function (data, textStatus, jqXHR) {
+            var elapsed = new Date().getTime() - startTime;
+            setStatus("成功 (HTTP " + jqXHR.status + ")", "ok");
+            $("#result-meta").text(
+                "HTTP " + jqXHR.status + " " + jqXHR.statusText +
+                " · 耗時 " + elapsed + " ms"
+            );
+            showResult(prettify(data));
+        })
+        .fail(function (jqXHR, textStatus, errorThrown) {
+            var elapsed = new Date().getTime() - startTime;
+            var status = jqXHR.status ? ("HTTP " + jqXHR.status) : "連線失敗";
+            setStatus("失敗 (" + status + ")", "fail");
+            $("#result-meta").text(
+                status + " " + (jqXHR.statusText || "") +
+                " · 耗時 " + elapsed + " ms"
+            );
+            var detail = jqXHR.responseText
+                ? prettify(jqXHR.responseText)
+                : (textStatus + " / " + errorThrown +
+                   "\n\n（若為 CORS 或網路問題，瀏覽器主控台 Console 會有更詳細訊息）");
+            showResult(detail);
+        })
+        .always(function () {
+            $btn.prop("disabled", false);
+        });
+    });
+
+    // 嘗試把回應字串美化成 JSON，失敗就原樣顯示
+    function prettify(text) {
+        if (text === null || text === undefined) { return "(無內容)"; }
+        try {
+            return JSON.stringify(JSON.parse(text), null, 2);
+        } catch (e) {
+            return text;
+        }
+    }
+});
+</script>
+</body>
+</html>
